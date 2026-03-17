@@ -1,0 +1,10 @@
+* debug
+with console.log
+journalctl -f -o cat /usr/bin/gnome-shell
+
+* remarks
+In theory the change should be simple, listen to the key and do action. However when ctrl key is press, the search is unfocused, and then focused, this make the search to lose the track of the current selected item. The hotkey only move one step away from the current default item, then being stuck.
+
+so we need to keep track of the select item.
+* install
+copy to ~/.local/share/gnome-shell/extensions/thanh@hjkl/
