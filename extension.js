@@ -2,10 +2,12 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
+import { InjectionManager } from 'resource:///org/gnome/shell/extensions/extension.js'
 
 
 export default class Extension {
   constructor() {
+    this._injectionManager = new InjectionManager()
   }
 
   enable() {
@@ -19,8 +21,15 @@ export default class Extension {
     this._handleId = searchController._text.connect('key-press-event',
       this._handleHomerow.bind(searchController));
 
-  }
 
+    this._injectionManager.overrideMethod(searchController, 'reset', originalMethod => {
+        return function(...args) {
+          this._currentSelected = null;
+          return originalMethod.call(this, ...args);
+        };
+    });
+
+  }
 
   _handleHomerow(entry, event) {
 
@@ -61,6 +70,7 @@ export default class Extension {
   }
 
   disable() {
+    this._injectionManager.clear()
     if (this._handleId) {
       Main.overview.searchController._text.disconnect(this._handleId);
       this._myHandlerId = 0; // Reset it to avoid double-disconnecting
